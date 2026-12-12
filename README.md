@@ -15,6 +15,12 @@ Open `index.html` in a browser (or `python3 -m http.server` → http://localhost
 ## Controls
 ← → move · Space launch · P/Esc pause · M sound · N next track · volume slider and EN/RU button (bottom right) · mouse/touch also work. The controls are shown in the main menu (edit `c_*` texts in `js/i18n.js`).
 
+## Screen & mobile
+The top bar (pause, fullscreen, language, next track, mute, volume + score/level/lives) sits above the game. On phones and tablets the field adapts to the screen (portrait = taller field, landscape = wider field); on desktop it stays 800×700. Ball speed: 7 on level 1 → 9 on level 100 (`BASE_SPEED`, `MAX_SPEED` in `js/config.js`); the Fast‑ball bonus adds 15 %.
+
+## Publishing an update without breaking players
+Players keep their saved scores/settings (browser storage keys are unchanged). Because browsers cache files, **raise the `?v=N` number** on every `<script>`/`<link>` in `index.html` each time you publish (e.g. `?v=3` → `?v=4`) so everybody loads the new files together.
+
 ## Rules & bonuses
 Every level has all 16 egg colours in a different figure (pyramid, circle, heart, dragon, skull…). Breaking an egg may trigger **its colour's bonus**:
 
