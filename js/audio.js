@@ -99,6 +99,8 @@ const Sound = (() => {
       nextT = ac.currentTime + 0.1; step = 0; timer = setInterval(schedule, 150); schedule();
     },
     next() { if (el) nextTrack(); },
+    pause() { if (el) el.pause(); if (ac) ac.suspend(); },
+    resume() { if (ac) ac.resume(); if (el && el.paused) el.play().catch(() => {}); },
     onTrack(f) { trackListeners.push(f); },
     toggle() {
       muted = !muted; try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch (e) {}

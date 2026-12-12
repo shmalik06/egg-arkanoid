@@ -54,3 +54,18 @@ const unlock = () => { Sound.startMusic(); setTimeout(() => { if (Sound.isPlayin
 GESTURES.forEach(ev => addEventListener(ev, unlock));
 Sound.startMusic();
 Game.draw();
+
+// ---- mobile helpers ----
+$('btn-pause').onclick = () => { const p = Game.togglePause(); $('btn-pause').textContent = p ? '▶' : '⏸'; $('btn-pause').blur(); };
+const fsBtn = $('btn-full'), root = document.documentElement;
+if (!root.requestFullscreen) fsBtn.style.display = 'none';
+else fsBtn.onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else root.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
+  fsBtn.blur();
+};
+// auto-pause and silence when the tab / app goes to background
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { Game.setPause(true); $('btn-pause').textContent = '▶'; Sound.pause(); } else Sound.resume();
+});
+setInterval(() => { const s = Game._state(); if (s) $('btn-pause').textContent = s.paused ? '▶' : '⏸'; }, 300); // keeps the button in sync with the P key / restarts

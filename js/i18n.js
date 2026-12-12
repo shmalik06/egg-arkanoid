@@ -3,8 +3,10 @@ const I18N = {
   en: {
     title: 'Egg Arkanoid', desc: 'Bounce the ball with your paddle and smash the eggs.<br>100 levels · 16 egg bonuses · bombs · traps · golden egg',
     hint: '← → move · Space launch · P pause · M sound · N next track',
+    k_drag: 'Drag', k_tap: 'Tap', tipPause: 'Pause', tipFull: 'Fullscreen', rotate: '📱↻ Rotate your phone for a bigger game',
     k_or: 'or', k_mouse: 'Mouse', k_click: 'Click',
     c_title: 'Controls', c_move: 'Move paddle', c_launch: 'Launch ball', c_pause: 'Pause', c_sound: 'Sound on/off', c_next: 'Next track', c_touch: 'Mouse / touch', c_touchd: 'Drag to move · tap to launch', tipVol: 'Volume',
+    pressTouch: 'Tap to launch the ball',
     play: 'Play', board: 'Leaderboard', overTitle: 'Game over', overWin: '🏆 You cleared all 100 levels!', overScore: 'Score: {0} · Level: {1}',
     nick: 'Your nickname', save: 'Save score', skip: 'Menu without saving', boardTitle: '🏆 Top 100 players',
     thPlayer: 'Player', thScore: 'Score', thLevel: 'Level', empty: 'Empty so far — be the first!', back: 'Menu',
@@ -20,8 +22,10 @@ const I18N = {
   ru: {
     title: 'Яичный арканоид', desc: 'Отбивайте шар платформой и разбивайте яйца.<br>100 уровней · 16 бонусов · бомбы · ловушки · золотое яйцо',
     hint: '← → — платформа · Пробел — запуск · P — пауза · M — звук · N — след. трек',
+    k_drag: 'Палец', k_tap: 'Тап', tipPause: 'Пауза', tipFull: 'Во весь экран', rotate: '📱↻ Поверните телефон — игра будет крупнее',
     k_or: 'или', k_mouse: 'Мышь', k_click: 'Клик',
     c_title: 'Управление', c_move: 'Двигать платформу', c_launch: 'Запуск шара', c_pause: 'Пауза', c_sound: 'Звук вкл/выкл', c_next: 'Следующий трек', c_touch: 'Мышь / касание', c_touchd: 'Двигайте и нажмите для запуска', tipVol: 'Громкость',
+    pressTouch: 'Нажмите, чтобы запустить шар',
     play: 'Играть', board: 'Таблица лидеров', overTitle: 'Игра окончена', overWin: '🏆 Вы прошли все 100 уровней!', overScore: 'Очки: {0} · Уровень: {1}',
     nick: 'Ваш никнейм', save: 'Записать результат', skip: 'В меню без записи', boardTitle: '🏆 Топ-100 игроков',
     thPlayer: 'Игрок', thScore: 'Очки', thLevel: 'Уровень', empty: 'Пока пусто — станьте первым!', back: 'В меню',

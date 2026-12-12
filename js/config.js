@@ -2,11 +2,11 @@
 const CFG = {
   W: 800, H: 700,
   COLS: 16, ROWS: 12, MAXROW: 13,          // egg grid / сетка яиц (MAXROW — нижний предел при опускании)
-  CW: 46, CH: 36, X0: 32, Y0: 56,
+  CW: 46, CH: 36, X0: 32, Y0: 24,
   LIVES: 5, LIFE_EVERY: 10, LIFE_BONUS: 2, MAX_LEVEL: 100,
   PADDLE: [90, 140, 200],                  // narrow / medium / large
   PADDLE_H: 16, PADDLE_Y: 650, PADDLE_SPEED: 14,
-  BALL_R: 7, BASE_SPEED: 9.5, SPEED_PER_LEVEL: 0.04, MAX_SPEED: 13.5, SPEED_CAP: 16,
+  BALL_R: 7, BASE_SPEED: 7, SPEED_PER_LEVEL: 0.0202, MAX_SPEED: 9, SPEED_CAP: 11,   // 7 on level 1 → 9 on level 100
   DROP_CHANCE: 0.5,                        // default chance an egg triggers its bonus / шанс бонуса
   GUARD_FROM_LEVEL: 15, GUARD_EGG: 1,      // from this level gold egg is surrounded by armored (2-hit) red eggs
   LINE_MIN: 5,                             // N same-colour eggs in a line explode together

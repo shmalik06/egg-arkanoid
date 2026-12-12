@@ -2,12 +2,16 @@
 const Game = (() => {
   const cv = document.getElementById('game'), ctx = cv.getContext('2d');
   cv.width = CFG.W; cv.height = CFG.H;
-  const R = CFG.BALL_R, PY = CFG.PADDLE_Y, PH = CFG.PADDLE_H, FRAME_MS = 16.67;
+  const byId = id => document.getElementById(id);
+  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; // phone / tablet
+  let PY = CFG.PADDLE_Y, scale = 1;
+  const R = CFG.BALL_R, PH = CFG.PADDLE_H, FRAME_MS = 16.67;
+  const fs = (px, minCss = 14) => Math.round(Math.max(px, minCss / scale)); // keeps canvas text readable on small screens
   const img = s => { const i = new Image(); i.src = s; return i; };
   const eggImgs = EGGS.map((_, i) => img(`assets/eggs/egg${String(i + 1).padStart(2, '0')}.png`));
   const goldImg = img('assets/eggs/gold.png'), bgCache = {};
   const bgFor = n => bgCache[n] || (bgCache[n] = img(`assets/bg/${n}.jpg`));   // assets/bg/1.jpg … 100.jpg
-  const stars = Array.from({ length: 45 }, () => ({ x: Math.random() * CFG.W, y: Math.random() * CFG.H, r: Math.random() * 1.2 + 0.3, p: Math.random() * 6, s: 0.3 + Math.random() }));
+  const stars = Array.from({ length: 45 }, () => ({ fx: Math.random(), fy: Math.random(), r: Math.random() * 1.2 + 0.3, p: Math.random() * 6, s: 0.3 + Math.random() }));
   const TIMED = ['fire', 'sticky', 'slow', 'fast', 'x2', 'rev', 'descend'];
   const FX_ICON = { fire: '🔥', sticky: '🧲', slow: '🐢', fast: '⚡', x2: '×2', rev: '⇄', descend: '⬇' };
   const keys = {};
@@ -42,7 +46,7 @@ const Game = (() => {
   }
 
   const eggsLeft = () => S.bricks.filter(b => alive(b) && (b.t === 'egg' || b.t === 'gold')).length;
-  const say = (text, color = '#fff') => S.texts.push({ text, color, x: CFG.W / 2, y: 300 + (S.texts.length % 4) * 30, t: 80 });
+  const say = (text, color = '#fff') => S.texts.push({ text, color, x: CFG.W / 2, y: Math.round(CFG.H * 0.4) + (S.texts.length % 4) * fs(34, 22), t: 80 });
   const burst = (x, y, color, n = 12) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 1 + Math.random() * 4; S.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, life: 28 + Math.random() * 22, color }); } };
   const cx = b => b.x + b.w / 2, cy = b => b.y + b.h / 2;
 
@@ -144,7 +148,7 @@ const Game = (() => {
 
   // ---------- Ball physics ----------
   function ballSpeed() {
-    const f = (S.fx.slow > 0 ? 0.7 : 1) * (S.fx.fast > 0 ? 1.3 : 1) * (S.fx.shield ? 1.2 : 1);
+    const f = (S.fx.slow > 0 ? 0.7 : 1) * (S.fx.fast > 0 ? 1.15 : 1) * (S.fx.shield ? 1.2 : 1);
     return Math.min(CFG.SPEED_CAP, S.speed * f);
   }
   function moveBall(b, dt) {
@@ -156,7 +160,7 @@ const Game = (() => {
     for (let i = 0; i < n; i++) {
       b.x += b.vx * dt / n; b.y += b.vy * dt / n;
       if (b.x < R) { b.x = R; b.vx = Math.abs(b.vx); Sound.play('wall'); } else if (b.x > CFG.W - R) { b.x = CFG.W - R; b.vx = -Math.abs(b.vx); Sound.play('wall'); }
-      if (b.y < R + 40) { b.y = R + 40; b.vy = Math.abs(b.vy); Sound.play('wall'); }
+      if (b.y < R + 8) { b.y = R + 8; b.vy = Math.abs(b.vy); Sound.play('wall'); }
       const x0 = S.px - pw() / 2;
       if (b.vy > 0 && b.y + R >= PY && b.y - R <= PY + PH && b.x >= x0 - R && b.x <= x0 + pw() + R) {
         const tt = clamp((b.x - x0) / pw(), 0, 1), a = (tt - 0.5) * 2 * 1.12, jit = S.idle > 900 ? (Math.random() - 0.5) * 0.5 : 0;
@@ -207,10 +211,13 @@ const Game = (() => {
   // ---------- Drawing ----------
   function drawBg() {
     const im = bgFor(S.level);
-    if (im.complete && im.naturalWidth) { const h = CFG.W * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, 0, CFG.H - h, CFG.W, h); }
-    else { ctx.fillStyle = '#070b1c'; ctx.fillRect(0, 0, CFG.W, CFG.H); }
+    ctx.fillStyle = '#060a1a'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+    if (im.complete && im.naturalWidth) {
+      const h = CFG.W * im.naturalHeight / im.naturalWidth, y = CFG.H - h; ctx.drawImage(im, 0, y, CFG.W, h);
+      if (y > 0) { const g = ctx.createLinearGradient(0, y, 0, y + 160); g.addColorStop(0, '#060a1a'); g.addColorStop(1, 'rgba(6,10,26,0)'); ctx.fillStyle = g; ctx.fillRect(0, y, CFG.W, 160); }
+    }
     ctx.fillStyle = '#fff';
-    for (const s of stars) { ctx.globalAlpha = 0.15 + 0.5 * Math.abs(Math.sin(s.p * s.s * 3)); ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.3); ctx.fill(); }
+    for (const s of stars) { ctx.globalAlpha = 0.15 + 0.5 * Math.abs(Math.sin(s.p * s.s * 3)); ctx.beginPath(); ctx.arc(s.fx * CFG.W, s.fy * CFG.H, s.r, 0, 6.3); ctx.fill(); }
     ctx.globalAlpha = 1;
   }
   function drawSpiky(b, body, spike, glyph) {
@@ -252,22 +259,36 @@ const Game = (() => {
       if (p.ring) { ctx.strokeStyle = `rgba(255,183,77,${p.life / p.max})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, (1 - p.life / p.max) * p.rad + 8, 0, 6.3); ctx.stroke(); }
       else { ctx.globalAlpha = Math.min(1, p.life / 25); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 4, 4); ctx.globalAlpha = 1; }
     }
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 22px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `bold ${fs(22, 15)}px sans-serif`;
     for (const x2 of S.texts) { ctx.globalAlpha = Math.min(1, x2.t / 30); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(x2.text, x2.x, x2.y); ctx.fillStyle = x2.color; ctx.fillText(x2.text, x2.x, x2.y); ctx.globalAlpha = 1; }
     ctx.restore();
-    // HUD
-    ctx.fillStyle = 'rgba(5,10,25,.7)'; ctx.fillRect(0, 0, CFG.W, 38);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif'; ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left'; ctx.fillText(t('hudScore', S.score), 14, 20);
-    ctx.textAlign = 'center'; ctx.fillText(t('hudLevel', S.level, CFG.MAX_LEVEL), CFG.W / 2, 20);
-    ctx.textAlign = 'right'; ctx.fillText('❤'.repeat(Math.min(S.lives, 9)), CFG.W - 14, 20);
-    const act = TIMED.filter(k => S.fx[k] > 0).length + (S.fx.shield ? 1 : 0); let ex = CFG.W / 2 - act * 29; ctx.font = '14px sans-serif'; ctx.textAlign = 'left';
-    for (const k of TIMED) if (S.fx[k] > 0) { ctx.fillStyle = k === 'rev' || k === 'descend' ? '#ff8a80' : '#ffe082'; ctx.fillText(`${FX_ICON[k]} ${Math.ceil(S.fx[k] / 1000)}`, ex, CFG.H - 14); ex += 58; }
-    if (S.fx.shield) { ctx.fillStyle = '#90caf9'; ctx.fillText('🛡', ex, CFG.H - 14); }
-    ctx.textBaseline = 'alphabetic';
-    if (S.banner) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 280, CFG.W, 110); ctx.fillStyle = '#ffd54f'; ctx.textAlign = 'center'; ctx.font = 'bold 40px sans-serif'; ctx.fillText(S.banner.text, CFG.W / 2, 330); ctx.fillStyle = '#fff'; ctx.font = '20px sans-serif'; ctx.fillText(S.banner.sub || '', CFG.W / 2, 365); }
-    if (S.state === 'ready' && !S.banner) { ctx.fillStyle = '#fff'; ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t('press'), CFG.W / 2, 610); }
-    if (S.paused) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, CFG.W, CFG.H); ctx.fillStyle = '#fff'; ctx.font = 'bold 42px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t('paused'), CFG.W / 2, CFG.H / 2); }
+    hud(); ctx.textBaseline = 'alphabetic';
+    if (S.banner) { const by = Math.round(CFG.H * 0.45), f1 = fs(40), f2 = fs(20); ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, by - f1 - 10, CFG.W, f1 + f2 + 44); ctx.fillStyle = '#ffd54f'; ctx.textAlign = 'center'; ctx.font = `bold ${f1}px sans-serif`; ctx.fillText(S.banner.text, CFG.W / 2, by + 8); ctx.fillStyle = '#fff'; ctx.font = `${f2}px sans-serif`; ctx.fillText(S.banner.sub || '', CFG.W / 2, by + f2 + 22); }
+    if (S.state === 'ready' && !S.banner) { ctx.fillStyle = '#fff'; ctx.font = `${fs(18)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText(t(coarse ? 'pressTouch' : 'press'), CFG.W / 2, PY - 50); }
+    if (S.paused) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, CFG.W, CFG.H); ctx.fillStyle = '#fff'; ctx.font = `bold ${fs(42)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText(t('paused'), CFG.W / 2, CFG.H / 2); }
+  }
+
+  // ---------- Top bar (HTML, outside the canvas) ----------
+  const hudEl = { score: byId('h-score'), level: byId('h-level'), lives: byId('h-lives'), fx: byId('h-fx') }, hudCache = {};
+  const setHud = (k, v) => { if (hudCache[k] !== v) { hudCache[k] = v; hudEl[k].textContent = v; } };
+  function hud() {
+    setHud('score', t('hudScore', S.score)); setHud('level', t('hudLevel', S.level, CFG.MAX_LEVEL)); setHud('lives', '❤'.repeat(Math.min(S.lives, 9)));
+    const fx = TIMED.filter(k => S.fx[k] > 0).map(k => `${FX_ICON[k]} ${Math.ceil(S.fx[k] / 1000)}`); if (S.fx.shield) fx.push('🛡');
+    setHud('fx', fx.join(' '));
+  }
+
+  // ---------- Adaptive layout: desktop 800×700; phones/tablets fill the whole screen ----------
+  function layout() {
+    const stage = byId('stage'), wrap = byId('wrap'), sw = stage.clientWidth || 800, sh = stage.clientHeight || 700;
+    let W = 800, H = 700;
+    if (coarse) { const A = sw / sh; if (A >= 8 / 7) W = Math.min(1100, Math.round(700 * A)); else H = Math.min(1500, Math.round(800 / A)); }
+    scale = Math.min(sw / W, sh / H);
+    wrap.style.width = Math.floor(W * scale) + 'px'; wrap.style.height = Math.floor(H * scale) + 'px';
+    if (W === CFG.W && H === CFG.H) return;
+    const dx = (W - CFG.COLS * CFG.CW) / 2 - CFG.X0, dy = H - 50 - CFG.PADDLE_Y;
+    CFG.W = W; CFG.H = H; CFG.X0 += dx; CFG.PADDLE_Y = H - 50; PY = CFG.PADDLE_Y; cv.width = W; cv.height = H;
+    if (S) { S.bricks.forEach(k => { k.x += dx; }); S.balls.forEach(k => { k.x += dx; k.y += dy; }); S.drops.forEach(k => { k.x += dx; k.y += dy; }); S.px = clamp(S.px + dx, pw() / 2, W - pw() / 2); }
+    if (S && !running) draw();
   }
 
   function loop(ts) {
@@ -289,11 +310,18 @@ const Game = (() => {
   cv.addEventListener('pointermove', e => { if (running && S && !S.paused && S.state !== 'over') S.px = clamp(pointerX(e), pw() / 2, CFG.W - pw() / 2); });
   cv.addEventListener('pointerdown', () => { if (running && S && !S.paused && S.state !== 'clear' && S.state !== 'over') launch(); });
 
+  layout();
+  addEventListener('resize', layout);
+  addEventListener('orientationchange', () => setTimeout(layout, 250));
+  if (window.ResizeObserver) new ResizeObserver(layout).observe(byId('stage'));
+
   return {
     start() { newGame(); if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } },
     stop() { running = false; },
     onGameOver(f) { onOver = f; },
     draw() { if (S) draw(); },
+    setPause(p) { if (S && S.state !== 'over') S.paused = p; },
+    togglePause() { if (S && S.state !== 'over') S.paused = !S.paused; return S && S.paused; },
     // test hook: lets automated tests inspect state
     _state: () => S,
   };
